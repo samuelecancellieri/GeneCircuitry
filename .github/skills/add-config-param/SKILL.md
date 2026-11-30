@@ -1,8 +1,8 @@
 ---
-mode: agent
+name: add-config-param
 description: "Add a new configuration parameter to GeneCircuitry. Use when: adding a new tunable value, exposing a hardcoded number as a config constant, extending the config system with a new setting."
+disable-model-invocation: true
 ---
-
 Add a new configuration parameter to GeneCircuitry: $PARAM_DESCRIPTION
 
 ## Steps

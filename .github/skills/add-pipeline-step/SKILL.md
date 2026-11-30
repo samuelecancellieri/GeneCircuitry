@@ -1,8 +1,8 @@
 ---
-mode: agent
+name: add-pipeline-step
 description: "Add a new step to the GeneCircuitry pipeline. Use when: implementing a new analysis step, adding a new run_step_* method, integrating a new processing module into PipelineController."
+disable-model-invocation: true
 ---
-
 Add a new pipeline step to the GeneCircuitry pipeline for: $STEP_DESCRIPTION
 
 ## Requirements

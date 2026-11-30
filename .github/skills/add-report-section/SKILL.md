@@ -1,8 +1,8 @@
 ---
-mode: agent
+name: add-report-section
 description: "Add a new section to the GeneCircuitry analysis report. Use when: adding a report section, creating a new create_*_section function, wiring a new analysis step into the HTML/PDF report."
+disable-model-invocation: true
 ---
-
 Add a new report section to GeneCircuitry for: $SECTION_DESCRIPTION
 
 See [docs/reporting.md](../docs/reporting.md) for full reporting module documentation.
