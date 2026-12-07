@@ -48,8 +48,8 @@ _warnings.filterwarnings(
 # Propagate warning suppression to child worker processes (multiprocessing, joblib/loky)
 _curr_pw = _os.environ.get("PYTHONWARNINGS", "")
 _new_filters = [
-    "ignore:.*pkg_resources is deprecated as an API.*:UserWarning",
-    "ignore:.*is_categorical_dtype is deprecated.*:FutureWarning",
+    "ignore:pkg_resources is deprecated as an API:UserWarning",
+    "ignore:is_categorical_dtype is deprecated:FutureWarning",
 ]
 _active_filters = [f for f in _curr_pw.split(",") if f]
 for _f in _new_filters:
@@ -175,7 +175,7 @@ __all__ = [
     "generate_report",
     "generate_html_report",
     "generate_pdf_report",
-    # Plotting utilities
+    # Plotting functions
     "PlotLogger",
     "get_plot_logger",
     "plot_exists",
