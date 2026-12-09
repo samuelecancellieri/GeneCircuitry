@@ -112,3 +112,4 @@ copy_recipe.sh
 *_log.txt
 output/*
 .agents/*.md
+!.agents/environment.json
