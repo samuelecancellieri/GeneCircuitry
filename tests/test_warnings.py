@@ -3,32 +3,36 @@ Tests for warning suppression and propagation across processes.
 """
 
 import os
-import re
 import subprocess
 import sys
 import warnings
 from pathlib import Path
+
+try:
+    import tomllib  # Python 3.11+
+except ModuleNotFoundError:
+    import tomli as tomllib  # Python <3.11
+
 import genecircuitry
 
 
 def _get_pixi_pythonwarnings() -> str:
-    """Read PYTHONWARNINGS from pixi.toml [activation].env."""
+    """Read PYTHONWARNINGS specifically from pixi.toml [activation].env."""
     pixi_toml = Path(__file__).resolve().parent.parent / "pixi.toml"
-    content = pixi_toml.read_text(encoding="utf-8")
-    match = re.search(r'PYTHONWARNINGS\s*=\s*"([^"]*)"', content)
-    assert match is not None, "PYTHONWARNINGS not found in pixi.toml"
-    return match.group(1)
+    with pixi_toml.open("rb") as fh:
+        data = tomllib.load(fh)
+    return data["activation"]["env"]["PYTHONWARNINGS"]
 
 
 def test_pythonwarnings_env_propagated():
-    """Ensure PYTHONWARNINGS environment variable includes both warning filters."""
+    """Ensure importing genecircuitry propagates both warning filters into PYTHONWARNINGS."""
     pythonwarnings = os.environ.get("PYTHONWARNINGS", "")
     assert "ignore:pkg_resources is deprecated as an API:UserWarning" in pythonwarnings
     assert "ignore:is_categorical_dtype is deprecated:FutureWarning" in pythonwarnings
 
 
 def test_pixi_activation_pythonwarnings_filters():
-    """Ensure pixi.toml activation PYTHONWARNINGS uses literal prefixes for both warnings."""
+    """Ensure pixi.toml [activation].env.PYTHONWARNINGS uses literal prefixes for both warnings."""
     pixi_pw = _get_pixi_pythonwarnings()
     filters = [f for f in pixi_pw.split(",") if f]
     assert "ignore:pkg_resources is deprecated as an API:UserWarning" in filters
