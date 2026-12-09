@@ -3,16 +3,37 @@ Tests for warning suppression and propagation across processes.
 """
 
 import os
+import re
 import subprocess
 import sys
 import warnings
+from pathlib import Path
 import genecircuitry
 
 
+def _get_pixi_pythonwarnings() -> str:
+    """Read PYTHONWARNINGS from pixi.toml [activation].env."""
+    pixi_toml = Path(__file__).resolve().parent.parent / "pixi.toml"
+    content = pixi_toml.read_text(encoding="utf-8")
+    match = re.search(r'PYTHONWARNINGS\s*=\s*"([^"]*)"', content)
+    assert match is not None, "PYTHONWARNINGS not found in pixi.toml"
+    return match.group(1)
+
+
 def test_pythonwarnings_env_propagated():
-    """Ensure PYTHONWARNINGS environment variable includes pkg_resources filter."""
+    """Ensure PYTHONWARNINGS environment variable includes both warning filters."""
     pythonwarnings = os.environ.get("PYTHONWARNINGS", "")
-    assert "pkg_resources is deprecated as an API" in pythonwarnings
+    assert "ignore:pkg_resources is deprecated as an API:UserWarning" in pythonwarnings
+    assert "ignore:is_categorical_dtype is deprecated:FutureWarning" in pythonwarnings
+
+
+def test_pixi_activation_pythonwarnings_filters():
+    """Ensure pixi.toml activation PYTHONWARNINGS uses literal prefixes for both warnings."""
+    pixi_pw = _get_pixi_pythonwarnings()
+    filters = [f for f in pixi_pw.split(",") if f]
+    assert "ignore:pkg_resources is deprecated as an API:UserWarning" in filters
+    assert "ignore:is_categorical_dtype is deprecated:FutureWarning" in filters
+    assert all(".*" not in f for f in filters)
 
 
 def test_pkg_resources_warning_ignored_in_process():
@@ -34,3 +55,21 @@ def test_pkg_resources_warning_ignored_in_subprocess():
     ]
     res = subprocess.run(cmd, capture_output=True, text=True, check=True)
     assert "pkg_resources is deprecated as an API" not in res.stderr
+
+
+def test_pixi_pythonwarnings_suppresses_both_warnings_before_import():
+    """Ensure pixi.toml PYTHONWARNINGS suppresses both warnings before genecircuitry is imported."""
+    env = os.environ.copy()
+    env["PYTHONWARNINGS"] = _get_pixi_pythonwarnings()
+    cmd = [
+        sys.executable,
+        "-c",
+        (
+            "import warnings; "
+            "warnings.warn('pkg_resources is deprecated as an API.', UserWarning); "
+            "warnings.warn('is_categorical_dtype is deprecated and will be removed in a future version.', FutureWarning)"
+        ),
+    ]
+    res = subprocess.run(cmd, env=env, capture_output=True, text=True, check=True)
+    assert "pkg_resources is deprecated as an API" not in res.stderr
+    assert "is_categorical_dtype is deprecated" not in res.stderr
