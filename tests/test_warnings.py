@@ -61,6 +61,36 @@ def test_pkg_resources_warning_ignored_in_subprocess():
     assert "pkg_resources is deprecated as an API" not in res.stderr
 
 
+def test_import_propagates_warning_filters_to_fresh_subprocess():
+    """Test package propagation independently of the Pixi activation environment."""
+    child_code = (
+        "import warnings; "
+        "warnings.warn('pkg_resources is deprecated as an API.', UserWarning); "
+        "warnings.warn('is_categorical_dtype is deprecated and will be removed.', FutureWarning); "
+        "warnings.warn('unrelated warning', UserWarning)"
+    )
+    parent_code = (
+        "import os, subprocess, sys; "
+        "import genecircuitry; "
+        "assert 'ignore:existing warning:UserWarning' in os.environ['PYTHONWARNINGS']; "
+        f"result = subprocess.run([sys.executable, '-c', {child_code!r}], "
+        "capture_output=True, text=True, check=True); "
+        "print(result.stderr)"
+    )
+    env = os.environ.copy()
+    env["PYTHONWARNINGS"] = "ignore:existing warning:UserWarning"
+    res = subprocess.run(
+        [sys.executable, "-c", parent_code],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "pkg_resources is deprecated as an API" not in res.stdout
+    assert "is_categorical_dtype is deprecated" not in res.stdout
+    assert "unrelated warning" in res.stdout
+
+
 def test_pixi_pythonwarnings_suppresses_both_warnings_before_import():
     """Ensure pixi.toml PYTHONWARNINGS suppresses both warnings before genecircuitry is imported."""
     env = os.environ.copy()
