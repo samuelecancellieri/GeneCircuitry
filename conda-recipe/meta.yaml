@@ -1,5 +1,5 @@
 {% set name = "genecircuitry" %}
-{% set version = "0.2.2" %}
+{% set version = "0.2.4" %}
 
 package:
   name: {{ name|lower }}
@@ -8,7 +8,7 @@ package:
 source:
   url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
   # sha256 is filled in by the conda-forge/bioconda bot on submission
-  sha256: af8d7a62fd7a36338984dc8c07f1ad51ad44588c168d719702d09bca2b786296
+  sha256: 72780d537a8710d2e3c69e18067ec0fb43d3131cd66a75f8b41ec0893c5bccf3
 
 build:
   number: 0
