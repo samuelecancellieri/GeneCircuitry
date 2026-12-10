@@ -1,6 +1,6 @@
 [workspace]
 name = "genecircuitry"
-version = "0.2.2"
+version = "0.2.4"
 description = "A package for transcriptional regulatory network analysis"
 authors = ["Samuele Cancellieri <samuelc@uio.no>"]
 channels = ["conda-forge", "bioconda"]

@@ -7,7 +7,7 @@ FROM condaforge/miniforge3:latest
 
 LABEL maintainer="Samuele Cancellieri <samuelc@uio.no>" \
         description="GeneCircuitry – transcriptional regulatory network analysis" \
-        version="0.2.2"
+        version="0.2.4"
 
 
 RUN apt-get update && \
