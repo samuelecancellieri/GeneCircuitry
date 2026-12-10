@@ -25,10 +25,18 @@ def _get_pixi_pythonwarnings() -> str:
 
 
 def test_pythonwarnings_env_propagated():
-    """Ensure importing genecircuitry propagates both warning filters into PYTHONWARNINGS."""
-    pythonwarnings = os.environ.get("PYTHONWARNINGS", "")
-    assert "ignore:pkg_resources is deprecated as an API:UserWarning" in pythonwarnings
-    assert "ignore:is_categorical_dtype is deprecated:FutureWarning" in pythonwarnings
+    """Ensure importing genecircuitry propagates both warning filters from a clean env."""
+    env = os.environ.copy()
+    env.pop("PYTHONWARNINGS", None)
+    cmd = [
+        sys.executable,
+        "-c",
+        "import os, genecircuitry; print(os.environ.get('PYTHONWARNINGS', ''))",
+    ]
+    res = subprocess.run(cmd, env=env, capture_output=True, text=True, check=True)
+    filters = [f for f in res.stdout.strip().split(",") if f]
+    assert "ignore:pkg_resources is deprecated as an API:UserWarning" in filters
+    assert "ignore:is_categorical_dtype is deprecated:FutureWarning" in filters
 
 
 def test_pixi_activation_pythonwarnings_filters():
